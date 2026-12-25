@@ -333,7 +333,7 @@ DecombinePolarisations[exp_] :=
 	ReplaceRepeated[
 		exp, 
 		{
-			EpsilonPol[a_, \[Mu]_, \[Nu]_] :>EpsilonPol[a, \[Mu]] EpsilonPol[a, \[Nu]],
+			EpsilonPol[a_, \[Mu]_, \[Nu]_] :> EpsilonPol[a, \[Mu]] EpsilonPol[a, \[Nu]],
 			Riemann[a_, \[Mu]_, \[Nu]_, \[Rho]_, \[Sigma]_] :> FieldStr[a, \[Mu], \[Nu]] FieldStr[a, \[Rho], \[Sigma]]
 		}
 	]
@@ -435,7 +435,7 @@ FixedScalarProducts[rules__?(MatchQ[Head[#],Rule]&)]:=
 	)
 
 
-(* ::Subsection::Closed:: *)
+(* ::Subsection:: *)
 (*DDerivative*)
 
 
@@ -446,25 +446,33 @@ FixedScalarProducts[rules__?(MatchQ[Head[#],Rule]&)]:=
 StripoffIndex[p_]:=p[[;;1]]
 
 
-(* ::Subsubsection::Closed:: *)
+(* ::Subsubsection:: *)
 (*DDerivative*)
 
 
 (*DDerivative[exp_,,p_?(MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)]:=If[Echo@FreeQ[exp,Echo@Head[p]],0]*)
 DDerivative[DotProduct[p1_,p2_],p_?(MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)]:=(If[MatchQ[p1,StripoffIndex[p]],Append[p2,p[[2]]],0]+If[MatchQ[p2,StripoffIndex[p]],Append[p1,p[[2]]],0])
+
 DDerivative[Momentum[x_,a_],Momentum[x_,b_]]:=Metric[a,b]
 DDerivative[EpsilonPol[x_,a_],EpsilonPol[x_,b_]]:=Metric[a,b]
+
+DDerivative[FTrace[mom1_,Fs_,mom2_],Momentum[x_,a_]]:=
+	If[Head[mom2]===Momentum && mom2[[1]]===x, FTrace[mom1,Fs][a], 0] +
+		If[Head[mom1]===Momentum && mom1[[1]]===x, (-1)^Length[Fs]*FTrace[mom2,Reverse@Fs][a], 0]
+
 DDerivative[sum_Plus,p_?(MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)]:=Plus@@(DDerivative[#,p]&/@List@@sum)
 DDerivative[Times[a_,b_],p_?(MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)]:=DDerivative[a,p]*Times[b]+a*DDerivative[b,p]
 DDerivative[Power[a_,b_],p_?(MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)]:=b*Power[a,b-1]*DDerivative[a,p]+Log[a]*Power[a,b]*DDerivative[b,p]
+
 DDerivative[Log[a_],p_?(MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)]:=1/a*DDerivative[a,p]
 DDerivative[Sin[a_],p_?(MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)]:=Cos[a]*DDerivative[a,p]
 DDerivative[Cos[a_],p_?(MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)]:=-Sin[a]*DDerivative[a,p]
+
 DDerivative[exp_, p_ ? (MatchQ[#, Momentum[_,_]  | EpsilonPol[_,_]]&)]:=0
 (*DDerivative[exp_,,p_?(!MatchQ[#,Momentum[_,_]|EpsilonPol[_,_]]&)] define an error message*)
 
 
-(* ::Subsection:: *)
+(* ::Subsection::Closed:: *)
 (*DecomposeFTraces*)
 
 
@@ -500,7 +508,7 @@ DecomposeFTraces[exp_,list_]:=
 	]
 
 
-(* ::Subsection:: *)
+(* ::Subsection::Closed:: *)
 (*End*)
 
 
